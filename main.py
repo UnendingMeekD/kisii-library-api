@@ -8,7 +8,7 @@ from typing import Optional
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import APIKeyHeader, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -44,7 +44,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 key_scheme = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 # these two work without logging in
-public_paths = ["/v1/health", "/v1/auth/token"]
+public_paths = ["/", "/v1/health", "/v1/auth/token"]
 
 
 def check_login(request: Request, bearer=Security(bearer_scheme), key=Security(key_scheme)):
@@ -113,6 +113,11 @@ def show_validation_error(request: Request, error: RequestValidationError):
         place = ".".join(str(part) for part in item["loc"])
         details.append(place + ": " + item["msg"])
     return JSONResponse(status_code=400, content={"code": "BAD_REQUEST", "message": "invalid request", "details": details})
+
+# the main address sends people to the docs page
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/v1/health")
