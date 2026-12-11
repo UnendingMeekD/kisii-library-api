@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+.hypothesis/
+.schemathesis/
+library.db
+library copy.db
+result.txt
+book.json
+*.pyc
